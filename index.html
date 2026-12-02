@@ -102,13 +102,13 @@
             text-align: center;
         }
 
-        /* กล่องข้อความโปร่งแสงตรงกลาง */
+/* กล่องข้อความโปร่งแสงตรงกลาง */
         .card-content-box {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.45); /* <-- แก้เลขตรงนี้จาก 0.85 เป็น 0.45 (หรือ 0.3) ค่ะ */
             backdrop-filter: blur(4px);
             border-radius: 16px;
             padding: 16px 14px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
         }
         .card-badge {
             display: inline-block;
