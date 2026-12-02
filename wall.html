@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SilverCare 102 - Live Commitment Wall</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #fff5f5 0%, #fdfbfb 50%, #eef2f3 100%);
+            margin: 0; padding: 25px 30px; min-height: 100vh; color: #333;
+        }
+        .wall-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.9); padding: 16px 28px; border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06); margin-bottom: 25px;
+        }
+        .wall-title h1 { margin: 0; font-size: 26px; color: #e60000; }
+        .wall-title p { margin: 4px 0 0 0; font-size: 14px; color: #666; }
+        .wall-stats {
+            background: #e60000; color: #fff; padding: 10px 22px; border-radius: 14px;
+            font-size: 18px; font-weight: 600; box-shadow: 0 4px 12px rgba(230,0,0,0.25);
+        }
+
+        /* ตารางจัดเรียงการ์ดบนจอใหญ่ */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+            justify-items: center;
+        }
+
+        /* ดีไซน์การ์ดแต่ละใบบนจอใหญ่ (ใช้พื้นหลัง card-bg.png เดียวกัน) */
+        .mini-card {
+            width: 260px; height: 325px; border-radius: 14px; position: relative; overflow: hidden;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+            background-image: url('card-bg.png'); background-size: cover; background-position: center;
+            padding: 44px 16px 70px 16px;
+            display: flex; flex-direction: column; justify-content: center; text-align: center;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .mini-card:hover { transform: scale(1.04); z-index: 10; }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .mini-box {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(4px);
+            border-radius: 12px; padding: 12px 10px;
+        }
+        .mini-badge {
+            display: inline-block; background: #e60000; color: #fff;
+            font-size: 8.5px; font-weight: 500; padding: 3px 10px; border-radius: 12px; margin-bottom: 6px;
+        }
+        .mini-promise {
+            font-size: 12.5px; font-weight: 600; color: #222; line-height: 1.4;
+            min-height: 52px; display: flex; align-items: center; justify-content: center; word-break: break-word;
+        }
+        .mini-divider { height: 1px; background: rgba(0,0,0,0.08); margin: 7px 0; }
+        .mini-name { font-size: 12.5px; font-weight: 600; color: #e60000; }
+        .mini-dept { font-size: 10px; color: #555; }
+    </style>
+</head>
+<body>
+
+    <div class="wall-header">
+        <div class="wall-title">
+            <h1>❤️ SilverCare 102: Our Commitments Wall</h1>
+            <p>Driven by Empathy, Delivered by Heart — คำสัญญาจากใจชาว Allstars</p>
+        </div>
+        <div class="wall-stats">
+            การ์ดทั้งหมด: <span id="cardCount">0</span> ใบ
+        </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+<script>
+    // 🔴 นำลิงก์ Web app URL เดียวกันมาวางที่นี่ค่ะ
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyjVbVw_OWmsjdfPp81VFQmMb3HKziVdJUxKP_kLmwIl1uHLy7c8aNo6Vanl2lY9XH4/exec";
+
+    let displayedCount = 0;
+
+    async function fetchCards() {
+        if (!SCRIPT_URL.startsWith("http")) return;
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+
+            // หากมีข้อมูลใหม่เข้ามา ให้สร้างการ์ดเพิ่มต่อจากของเดิม (ไม่กระพริบทั้งหน้า)
+            if (data.length > displayedCount) {
+                const grid = document.getElementById('cardsGrid');
+                for (let i = displayedCount; i < data.length; i++) {
+                    const item = data[i];
+                    const card = document.createElement('div');
+                    card.className = 'mini-card';
+                    card.innerHTML = `
+                        <div class="mini-box">
+                            <div class="mini-badge">เพื่อผู้โดยสารสูงอายุทุกคน ฉันสัญญาว่า...</div>
+                            <div class="mini-promise">"${item.promise}"</div>
+                            <div class="mini-divider"></div>
+                            <div class="mini-name">${item.name}</div>
+                            <div class="mini-dept">${item.dept}</div>
+                        </div>
+                    `;
+                    // นำการ์ดใหม่ล่าสุดไปวางไว้ใบแรกสุด (ซ้ายบน) เพื่อให้เห็นทันที
+                    grid.insertBefore(card, grid.firstChild);
+                }
+                displayedCount = data.length;
+                document.getElementById('cardCount').innerText = displayedCount;
+            }
+        } catch (error) {
+            console.error("กำลังรอข้อมูล...", error);
+        }
+    }
+
+    // ดึงข้อมูลครั้งแรกทันที และเช็กข้อมูลใหม่ทุกๆ 4 วินาที
+    fetchCards();
+    setInterval(fetchCards, 4000);
+</script>
+
+</body>
+</html>
