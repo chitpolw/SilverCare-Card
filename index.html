@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SilverCare 102 - Commitment Card</title>
+    <!-- โหลดฟอนต์ภาษาไทยสวยๆ จาก Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลดไลบรารีแปลง HTML เป็นรูปภาพ PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+        body {
+            background-color: #f4f5f7;
+            margin: 0;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .header-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header-title h1 {
+            font-size: 20px;
+            color: #e60000; /* สีแดง AirAsia */
+            margin: 0 0 4px 0;
+        }
+        .header-title p {
+            font-size: 13px;
+            color: #666;
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #444;
+        }
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #e60000;
+        }
+        textarea {
+            resize: none;
+            height: 85px;
+        }
+
+        /* --- ส่วนออกแบบหน้าตาการ์ดที่จะถูกเซฟเป็น PNG --- */
+        .preview-wrapper {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+        #capture-card {
+            width: 340px;
+            height: 425px; /* สัดส่วน 4:5 (เทียบเท่า 1080x1350 px) */
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            
+            /* พื้นหลังสำรองกรณีที่ยังไม่ได้ใส่รูป card-bg.png */
+            background: linear-gradient(135deg, #fff5f5 0%, #ffffff 50%, #f0f4f8 100%);
+            border: 2px solid #ffd6d6;
+
+            /* ดึงรูปพื้นหลังของพี่เต๋ามาแสดง (ต้องวางไฟล์ชื่อ card-bg.png ไว้โฟลเดอร์เดียวกัน) */
+            background-image: url('card-bg.png');
+            background-size: cover;
+            background-position: center;
+
+            /* จัดวางข้อความบนการ์ด (ปรับระยะห่างบน-ล่างได้ที่ padding ตรงนี้ค่ะ) */
+            padding: 75px 28px 55px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        /* กล่องข้อความโปร่งแสงตรงกลาง เพื่อให้อ่านง่ายแม้พื้นหลังมีลวดลาย */
+        .card-content-box {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(4px);
+            border-radius: 14px;
+            padding: 18px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin: auto 0;
+        }
+        .card-badge {
+            display: inline-block;
+            background: #e60000;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .card-promise-label {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 6px;
+        }
+        .card-promise-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #222;
+            line-height: 1.45;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+        .card-divider {
+            height: 1px;
+            background: #eee;
+            margin: 12px 0;
+        }
+        .card-author-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e60000;
+        }
+        .card-author-dept {
+            font-size: 12px;
+            color: #555;
+            margin-top: 2px;
+        }
+        .card-tagline {
+            font-size: 10px;
+            color: #666;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* ปุ่มดาวน์โหลด */
+        .btn-save {
+            width: 100%;
+            background-color: #e60000;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(230, 0, 0, 0.3);
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+        .btn-save:disabled {
+            background-color: #999;
+            box-shadow: none;
+        }
+        .hint-text {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-title">
+        <h1>SilverCare 102 Commitment</h1>
+        <p>Driven by Empathy, Delivered by Heart</p>
+    </div>
+
+    <!-- ช่องกรอกข้อมูล -->
+    <div class="form-group">
+        <label>ชื่อเล่น / ชื่อของคุณ (Allstar Name)</label>
+        <input type="text" id="inputName" placeholder="เช่น น้องแพรว / พี่เอก" maxlength="30" oninput="updateCard()">
+    </div>
+
+    <div class="form-group">
+        <label>สังกัด / แผนก (Department)</label>
+        <select id="inputDept" onchange="updateCard()">
+            <option value="Guest Services (GS)">Guest Services (GS)</option>
+            <option value="Cabin Crew (CCD)">Cabin Crew (CCD)</option>
+            <option value="TMC / Facilitator">TMC / Facilitator</option>
+            <option value="Allstars Support">Allstars Support</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>คำสัญญาในการดูแลผู้โดยสารวัยเก๋า 1 ข้อ (My Commitment)</label>
+        <textarea id="inputPromise" placeholder="พิมพ์ความตั้งใจของคุณที่นี่... (เช่น ฉันสัญญาว่าจะย่อตัวลงคุยในระดับสายตา และไม่เร่งรีบผู้โดยสารสูงวัย)" maxlength="140" oninput="updateCard()"></textarea>
+    </div>
+
+    <!-- ส่วนแสดงตัวอย่างการ์ด -->
+    <div class="preview-wrapper">
+        <div id="capture-card">
+            <div class="card-content-box">
+                <div class="card-badge">SILVERCARE 102 PACT</div>
+                <div class="card-promise-label">ฉันสัญญาว่า...</div>
+                <div class="card-promise-text" id="previewPromise">
+                    "จะดูแลผู้โดยสารวัยเก๋าด้วยความเข้าอกเข้าใจ ให้เกียรติ และรอยยิ้มที่จริงใจในทุกเที่ยวบิน"
+                </div>
+                <div class="card-divider"></div>
+                <div class="card-author-name" id="previewName">Allstar Name</div>
+                <div class="card-author-dept" id="previewDept">Guest Services (GS)</div>
+            </div>
+            <div class="card-tagline">Driven by Empathy, Delivered by Heart</div>
+        </div>
+    </div>
+
+    <!-- ปุ่มบันทึกการ์ด -->
+    <button class="btn-save" id="saveBtn" onclick="downloadCard()">📥 บันทึกการ์ดเป็นรูปภาพ (PNG)</button>
+    <p class="hint-text">*กดบันทึกแล้ว รูปภาพจะถูกดาวน์โหลดลงในเครื่องของคุณทันที</p>
+</div>
+
+<script>
+    // ฟังก์ชันอัปเดตข้อความบนการ์ดแบบเรียลไทม์เวลาพิมพ์
+    function updateCard() {
+        const name = document.getElementById('inputName').value.trim();
+        const dept = document.getElementById('inputDept').value;
+        const promise = document.getElementById('inputPromise').value.trim();
+
+        document.getElementById('previewName').innerText = name ? name : 'Allstar Name';
+        document.getElementById('previewDept').innerText = dept;
+        document.getElementById('previewPromise').innerText = promise ? `"${promise}"` : '"จะดูแลผู้โดยสารวัยเก๋าด้วยความเข้าอกเข้าใจ ให้เกียรติ และรอยยิ้มที่จริงใจในทุกเที่ยวบิน"';
+    }
+
+    // ฟังก์ชันแปลงการ์ดเป็นไฟล์ PNG และดาวน์โหลดลงเครื่อง
+    function downloadCard() {
+        const btn = document.getElementById('saveBtn');
+        const cardElement = document.getElementById('capture-card');
+        const userName = document.getElementById('inputName').value.trim() || 'Allstar';
+
+        btn.innerText = '⏳ กำลังสร้างการ์ดสวยๆ...';
+        btn.disabled = true;
+
+        // ตั้งค่า scale: 3 เพื่อให้ภาพที่ได้มีความคมชัดระดับ HD (1020 x 1275 px)
+        html2canvas(cardElement, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: null
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `SilverCare-Commitment-${userName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            btn.innerText = '✅ บันทึกสำเร็จ! กดเพื่อเซฟอีกครั้ง';
+            btn.disabled = false;
+        }).catch(err => {
+            alert('เกิดข้อผิดพลาดในการสร้างรูปภาพ กรุณาลองใหม่อีกครั้งครับ');
+            btn.innerText = '📥 บันทึกการ์ดเป็นรูปภาพ (PNG)';
+            btn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
